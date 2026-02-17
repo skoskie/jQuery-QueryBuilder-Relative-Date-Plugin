@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>jQuery QueryBuilder Relative Dates Plugin — Demo</title>
+
+	<!-- Bootstrap 5 CSS -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+	<!-- Bootstrap Icons -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<!-- jQuery QueryBuilder CSS -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jQuery-QueryBuilder@3.0.0/dist/css/query-builder.default.min.css">
+
+	<style>
+		body { padding: 2rem; }
+		#output { white-space: pre-wrap; font-family: monospace; font-size: 0.85rem; }
+	</style>
+</head>
+<body>
+
+<div class="container">
+	<h1 class="mb-3">Relative Dates Plugin Demo</h1>
+	<p class="text-muted mb-4">
+		This demo shows the <strong>jquery-querybuilder-relative-dates</strong> plugin
+		in action. Select a date-type filter and notice the "Relative" operator group
+		with operators like "within next", "within last", etc.
+	</p>
+
+	<!-- QueryBuilder container -->
+	<div id="builder"></div>
+
+	<!-- Action buttons -->
+	<div class="mt-3">
+		<button id="btn-get" class="btn btn-primary">Get Rules (JSON)</button>
+		<button id="btn-set" class="btn btn-secondary">Set Sample Rules</button>
+		<button id="btn-reset" class="btn btn-outline-danger">Reset</button>
+	</div>
+
+	<!-- Output -->
+	<div class="card mt-3">
+		<div class="card-header">Output</div>
+		<div class="card-body">
+			<div id="output">Click "Get Rules" to see the JSON output.</div>
+		</div>
+	</div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-extendext@1.0.0/jquery-extendext.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jQuery-QueryBuilder@3.0.0/dist/js/query-builder.standalone.min.js"></script>
+
+<!-- Relative Dates Plugin (local build) -->
+<script src="../dist/query-builder-relative-dates.js"></script>
+
+<script>
+$(document).ready(function () {
+
+	// Initialize QueryBuilder with the relative-dates plugin
+	$('#builder').queryBuilder({
+		plugins: ['relative-dates'],
+		filters: [
+			{
+				id: 'release_date',
+				label: 'Release Date',
+				type: 'date',
+				input: function (rule, name) {
+					// For relative operators, the plugin overrides this via
+					// getRuleInput.filter. For standard operators, render a
+					// date input.
+					return '<input class="form-control" type="date" name="' + name + '">';
+				},
+				valueGetter: function (rule) {
+					// Only used for standard (non-relative) operators
+					return rule.$el.find('.rule-value-container input[type="date"]')
+						.map(function () { return $(this).val(); })
+						.get();
+				},
+				valueSetter: function (rule, value) {
+					// Only used for standard (non-relative) operators
+					rule.$el.find('.rule-value-container input[type="date"]').val(value);
+				}
+			},
+			{
+				id: 'created_date',
+				label: 'Created Date',
+				type: 'date',
+				input: function (rule, name) {
+					return '<input class="form-control" type="date" name="' + name + '">';
+				},
+				valueGetter: function (rule) {
+					return rule.$el.find('.rule-value-container input[type="date"]')
+						.map(function () { return $(this).val(); })
+						.get();
+				},
+				valueSetter: function (rule, value) {
+					rule.$el.find('.rule-value-container input[type="date"]').val(value);
+				}
+			},
+			{
+				id: 'name',
+				label: 'Name',
+				type: 'string'
+			},
+			{
+				id: 'age',
+				label: 'Age',
+				type: 'integer',
+				validation: { min: 0, max: 150 }
+			}
+		]
+	});
+
+	// Get Rules button
+	$('#btn-get').on('click', function () {
+		var result = $('#builder').queryBuilder('getRules');
+		if (!$.isEmptyObject(result)) {
+			$('#output').text(JSON.stringify(result, null, 2));
+		} else {
+			$('#output').text('No valid rules.');
+		}
+	});
+
+	// Set Sample Rules button — demonstrates loading saved relative date rules
+	$('#btn-set').on('click', function () {
+		$('#builder').queryBuilder('setRules', {
+			condition: 'AND',
+			rules: [
+				{
+					id: 'release_date',
+					field: 'release_date',
+					type: 'date',
+					operator: 'within_next',
+					value: { amount: 30, unit: 'days' }
+				},
+				{
+					id: 'name',
+					field: 'name',
+					type: 'string',
+					operator: 'contains',
+					value: 'Smith'
+				}
+			]
+		});
+		$('#output').text('Sample rules loaded. Click "Get Rules" to see JSON.');
+	});
+
+	// Reset button
+	$('#btn-reset').on('click', function () {
+		$('#builder').queryBuilder('reset');
+		$('#output').text('QueryBuilder reset.');
+	});
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "jquery-querybuilder-relative-dates",
+  "version": "1.0.0",
+  "description": "Relative date operators plugin for jQuery QueryBuilder 3.x — adds 'within next', 'within last', 'more than ago', and 'more than from now' operators for date-type filters.",
+  "main": "dist/query-builder-relative-dates.js",
+  "module": "src/plugin.js",
+  "files": [
+    "dist/",
+    "src/"
+  ],
+  "peerDependencies": {
+    "jQuery-QueryBuilder": "^3.0.0",
+    "jquery": "^3.5.0"
+  },
+  "keywords": [
+    "jquery",
+    "querybuilder",
+    "query-builder",
+    "relative-date",
+    "date-filter",
+    "plugin"
+  ],
+  "author": "Shelton Koskie",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skoskie/jQuery-QueryBuilder-Relative-Date-Plugin"
+  },
+  "scripts": {
+    "build": "node build.js"
+  }
+}
